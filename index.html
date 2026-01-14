@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title></title>
+  <style>
+    :root{
+      --bg1:#fff1f7;
+      --bg2:#fde7f2;
+      --bg3:#f7fbff;
+      --glass: rgba(255,255,255,.55);
+      --glass2: rgba(255,255,255,.35);
+      --line: rgba(255,255,255,.70);
+      --line2: rgba(255,255,255,.35);
+      --shadow: 0 18px 48px rgba(35,20,35,.10);
+      --shadow2: 0 10px 26px rgba(35,20,35,.10);
+      --radius: 22px;
+      --radius2: 28px;
+      --pad: 14px;
+      --topbar: 70px;
+      --bottombar: 104px;
+      --safeB: env(safe-area-inset-bottom, 0px);
+      --safeT: env(safe-area-inset-top, 0px);
+      --glow1: rgba(255, 180, 225, .55);
+      --glow2: rgba(190, 220, 255, .55);
+      --cta1: #ff5fb9;
+      --cta2: #ffd1ec;
+      --cta3: #7ad6ff;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:transparent;
+      background:
+        radial-gradient(1000px 540px at 20% 5%, rgba(255,255,255,.95), rgba(255,255,255,0) 55%),
+        radial-gradient(700px 450px at 88% 10%, rgba(255,220,240,.85), rgba(255,220,240,0) 60%),
+        radial-gradient(900px 520px at 40% 110%, rgba(210,240,255,.70), rgba(210,240,255,0) 65%),
+        linear-gradient(180deg, var(--bg1), var(--bg2) 38%, var(--bg3));
+      overflow-x:hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* Background silk / floral-ish shapes (NO UI TEXT) */
+    body::before,
+    body::after{
+      content:"";
+      position:fixed;
+      inset:-20vmax;
+      pointer-events:none;
+      filter: blur(0px);
+      z-index:0;
+      opacity:.9;
+      mix-blend-mode: screen;
+    }
+    body::before{
+      background:
+        radial-gradient(closest-side at 22% 28%, rgba(255,255,255,.65), rgba(255,255,255,0) 72%),
+        radial-gradient(closest-side at 78% 24%, rgba(255,210,235,.65), rgba(255,210,235,0) 70%),
+        radial-gradient(closest-side at 62% 76%, rgba(190,230,255,.55), rgba(190,230,255,0) 72%),
+        conic-gradient(from 220deg at 30% 65%,
+          rgba(255,200,230,.22), rgba(255,255,255,0) 18%,
+          rgba(200,235,255,.22) 36%, rgba(255,255,255,0) 56%,
+          rgba(255,210,240,.18) 76%, rgba(255,255,255,0));
+      transform: rotate(-6deg);
+    }
+    body::after{
+      background:
+        radial-gradient(closest-side at 45% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 72%),
+        radial-gradient(closest-side at 10% 78%, rgba(255,190,225,.35), rgba(255,190,225,0) 70%),
+        radial-gradient(closest-side at 92% 70%, rgba(160,220,255,.35), rgba(160,220,255,0) 72%);
+      transform: rotate(8deg);
+      opacity:.65;
+      filter: blur(0px);
+    }
+
+    .app{
+      position:relative;
+      z-index:1;
+      min-height:100%;
+      padding-top: calc(var(--topbar) + var(--safeT));
+      padding-left: 14px;
+      padding-right: 14px;
+      padding-bottom: calc(28px + var(--safeB)); /* baseline content padding */
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .topbar{
+      position:fixed;
+      top:0;
+      left:50%;
+      transform: translateX(-50%);
+      width: min(520px, 100%);
+      padding: calc(10px + var(--safeT)) 14px 12px;
+      z-index: 30;
+      pointer-events:none;
+    }
+
+    .topbar-inner{
+      pointer-events:auto;
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      gap:12px;
+    }
+
+    .icon-btn{
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.65);
+      background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.38));
+      box-shadow: 0 10px 22px rgba(30,16,28,.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display:grid;
+      place-items:center;
+      position:relative;
+      cursor:pointer;
+      touch-action: manipulation;
+      user-select:none;
+    }
+    .icon-btn:active{ transform: translateY(1px); }
+
+    .badge{
+      position:absolute;
+      top:-6px;
+      right:-6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: radial-gradient(120% 140% at 30% 20%, rgba(255,255,255,.95), rgba(255,255,255,.55)),
+                  linear-gradient(135deg, rgba(255,120,195,.95), rgba(120,210,255,.90));
+      box-shadow: 0 10px 20px rgba(255,110,185,.25), 0 10px 24px rgba(120,210,255,.20);
+      border: 1px solid rgba(255,255,255,.75);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 11px;
+      line-height: 1;
+      color: rgba(255,255,255,.96);
+      font-weight: 700;
+      transform-origin: center;
+    }
+    .badge.pulse{
+      animation: badgePop .28s ease-out;
+    }
+    @keyframes badgePop{
+      0%{ transform: scale(.82); }
+      60%{ transform: scale(1.18); }
+      100%{ transform: scale(1); }
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-bottom: calc(16px + var(--safeB)); /* ensure nothing feels sticky-overlapped */
+    }
+
+    .card{
+      position:relative;
+      width:100%;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.70);
+      background:
+        radial-gradient(180px 140px at 24% 18%, rgba(255,255,255,.95), rgba(255,255,255,0) 58%),
+        radial-gradient(260px 220px at 78% 88%, rgba(255,205,235,.35), rgba(255,205,235,0) 66%),
+        linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.32));
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow:hidden;
+      cursor:pointer;
+      touch-action: manipulation;
+      user-select:none;
+      outline: none;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-30%;
+      background:
+        radial-gradient(closest-side at 30% 25%, rgba(255,255,255,.35), rgba(255,255,255,0) 65%),
+        radial-gradient(closest-side at 75% 60%, rgba(255,170,215,.18), rgba(255,170,215,0) 70%),
+        radial-gradient(closest-side at 60% 75%, rgba(150,220,255,.18), rgba(150,220,255,0) 72%);
+      transform: rotate(12deg);
+      opacity:.85;
+      pointer-events:none;
+      mix-blend-mode: screen;
+    }
+
+    .card::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.25), rgba(255,255,255,0) 38%),
+        radial-gradient(220px 180px at 20% 20%, rgba(255,255,255,.20), rgba(255,255,255,0) 60%);
+      opacity:.85;
+      pointer-events:none;
+    }
+
+    .card:active{
+      transform: translateY(1px);
+    }
+
+    .card img{
+      position:relative;
+      z-index:1;
+      width:100%;
+      height:100%;
+      padding: 14px;           /* so the bottle can “breathe” */
+      object-fit: contain;     /* visible fully, no crop */
+      display:block;
+      filter: drop-shadow(0 16px 20px rgba(20,12,18,.10));
+      transform: translateZ(0);
+    }
+
+    /* Fly-to-cart clone */
+    .fly{
+      position:fixed;
+      z-index:100;
+      pointer-events:none;
+      border-radius: 16px;
+      background: rgba(255,255,255,.45);
+      border: 1px solid rgba(255,255,255,.65);
+      box-shadow: 0 18px 44px rgba(30,16,28,.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow:hidden;
+      transform: translate3d(0,0,0) scale(1);
+      opacity: 1;
+      will-change: transform, opacity;
+    }
+    .fly img{
+      width:100%;
+      height:100%;
+      padding: 10px;
+      object-fit: contain;
+      display:block;
+    }
+
+    /* Cart overlay */
+    .overlay{
+      position:fixed;
+      inset:0;
+      z-index:60;
+      display:none;
+      background:
+        radial-gradient(900px 600px at 50% 10%, rgba(255,255,255,.72), rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, rgba(255,240,250,.78), rgba(245,250,255,.75));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .overlay.show{ display:block; }
+
+    .drawer{
+      position:absolute;
+      inset: 0;
+      display:flex;
+      flex-direction:column;
+      transform: translateY(12px);
+      opacity: 0;
+      transition: transform .28s ease, opacity .28s ease;
+    }
+    .overlay.show .drawer{
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .drawer-top{
+      padding: calc(10px + var(--safeT)) 14px 10px;
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 12px;
+    }
+    .close-btn{
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.65);
+      background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.38));
+      box-shadow: 0 10px 22px rgba(30,16,28,.12);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      touch-action: manipulation;
+      user-select:none;
+    }
+    .close-btn:active{ transform: translateY(1px); }
+
+    .drawer-body{
+      flex:1;
+      padding: 8px 14px calc(var(--bottombar) + var(--safeB) + 18px);
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 64px 1fr;
+      gap: 12px;
+      align-items:center;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.65);
+      background:
+        radial-gradient(180px 120px at 18% 30%, rgba(255,255,255,.90), rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.30));
+      box-shadow: 0 12px 28px rgba(30,16,28,.10);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .thumb{
+      width:64px;
+      height:64px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.70);
+      background:
+        radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.9), rgba(255,255,255,.35)),
+        linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.25));
+      box-shadow: 0 10px 20px rgba(30,16,28,.10);
+      overflow:hidden;
+      display:grid;
+      place-items:center;
+    }
+    .thumb img{
+      width:100%;
+      height:100%;
+      padding: 8px;
+      object-fit: contain;
+      display:block;
+      filter: drop-shadow(0 10px 14px rgba(20,12,18,.10));
+    }
+
+    .controls{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap: 10px;
+    }
+
+    .mini-btn{
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.70);
+      background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.38));
+      box-shadow: 0 10px 18px rgba(30,16,28,.10);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      touch-action: manipulation;
+      user-select:none;
+    }
+    .mini-btn:active{ transform: translateY(1px); }
+
+    .qty-pill{
+      min-width: 42px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.70);
+      background:
+        radial-gradient(120% 140% at 25% 20%, rgba(255,255,255,.95), rgba(255,255,255,.55)),
+        linear-gradient(135deg, rgba(255,120,195,.72), rgba(120,210,255,.62));
+      box-shadow: 0 12px 22px rgba(255,110,185,.18), 0 12px 22px rgba(120,210,255,.14);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 12px;
+      color: rgba(255,255,255,.96);
+      font-weight: 800;
+    }
+
+    .drawer-bottom{
+      position:fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom:0;
+      width: min(520px, 100%);
+      padding: 10px 14px calc(14px + var(--safeB));
+      z-index: 80;
+      pointer-events:none;
+    }
+
+    .cta{
+      pointer-events:auto;
+      width: 100%;
+      height: 62px;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 22px;
+      background:
+        radial-gradient(120% 160% at 20% 20%, rgba(255,255,255,.70), rgba(255,255,255,0) 52%),
+        linear-gradient(135deg, rgba(255,95,185,.95), rgba(255,209,236,.92) 42%, rgba(122,214,255,.92));
+      box-shadow:
+        0 18px 46px rgba(255,95,185,.22),
+        0 18px 46px rgba(122,214,255,.18),
+        0 0 0 6px rgba(255,255,255,.18);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      touch-action: manipulation;
+      user-select:none;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .cta::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:
+        radial-gradient(closest-side at 30% 30%, rgba(255,255,255,.40), rgba(255,255,255,0) 62%),
+        radial-gradient(closest-side at 70% 70%, rgba(255,255,255,.22), rgba(255,255,255,0) 62%);
+      transform: rotate(18deg);
+      opacity:.9;
+      mix-blend-mode: screen;
+      pointer-events:none;
+    }
+    .cta:active{ transform: translateY(1px); }
+
+    /* Success full-screen */
+    .success{
+      position:fixed;
+      inset:0;
+      z-index:120;
+      display:none;
+      background:
+        radial-gradient(1200px 760px at 50% 10%, rgba(255,255,255,.78), rgba(255,255,255,0) 62%),
+        linear-gradient(180deg, rgba(255,240,250,.86), rgba(245,250,255,.86));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow:hidden;
+    }
+    .success.show{ display:block; }
+
+    .check-wrap{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      z-index:2;
+    }
+
+    .check{
+      width: 140px;
+      height: 140px;
+      border-radius: 44px;
+      border: 1px solid rgba(255,255,255,.75);
+      background:
+        radial-gradient(120% 160% at 20% 20%, rgba(255,255,255,.85), rgba(255,255,255,.35)),
+        linear-gradient(135deg, rgba(76,221,160,.95), rgba(122,214,255,.82));
+      box-shadow:
+        0 28px 64px rgba(30,16,28,.14),
+        0 0 0 10px rgba(255,255,255,.18);
+      display:grid;
+      place-items:center;
+      transform: scale(.72);
+      opacity: 0;
+      animation: popIn .42s cubic-bezier(.2, .9, .2, 1) forwards;
+    }
+    @keyframes popIn{
+      0%{ transform: scale(.72); opacity: 0; }
+      65%{ transform: scale(1.10); opacity: 1; }
+      100%{ transform: scale(1); opacity: 1; }
+    }
+
+    .flash{
+      animation: flashGlow 1.0s ease-out;
+    }
+    @keyframes flashGlow{
+      0%{ filter: brightness(1); }
+      25%{ filter: brightness(1.12); }
+      100%{ filter: brightness(1); }
+    }
+
+    canvas#confetti{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:1;
+      pointer-events:none;
+    }
+
+    /* Tiny helper: hide accidental text selection caret effects */
+    ::selection{ background: rgba(255,210,235,.35); color: transparent; }
+
+    /* Small screens */
+    @media (max-width: 360px){
+      .grid{ gap: 10px; }
+      .card img{ padding: 12px; }
+      .check{ width: 128px; height: 128px; border-radius: 40px; }
+    }
+
+    /* Larger phones */
+    @media (min-width: 430px){
+      .grid{ gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    === КАРТИНКИ: змінювати/додавати URL у масиві products всередині <script> ===
+    (ЖОДНОГО тексту в UI — тільки числа як UI-лічильники дозволені)
+  -->
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="icon-btn" id="cartBtn">
+        <!-- Cart icon (SVG) -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7.2 7.6h13.7l-1.4 7.3a2 2 0 0 1-2 1.6H9.1a2 2 0 0 1-2-1.6L5.6 3.8H3.2"
+                stroke="rgba(35,20,35,.70)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.2 20.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"
+                fill="rgba(35,20,35,.70)"/>
+          <path d="M17.7 20.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"
+                fill="rgba(35,20,35,.70)"/>
+        </svg>
+        <div class="badge" id="cartBadge" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="app" id="app">
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <!-- Cart Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="drawer">
+      <div class="drawer-top">
+        <div style="width:44px;height:44px;"></div>
+        <div class="close-btn" id="closeBtn">
+          <!-- X icon -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 7l10 10M17 7L7 17" stroke="rgba(35,20,35,.70)" stroke-width="2.0" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="drawer-body" id="cartList"></div>
+
+      <div class="drawer-bottom">
+        <div class="cta" id="ctaBtn">
+          <!-- Sparkle / wand icon -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 20l10-10" stroke="rgba(255,255,255,.95)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M13.2 4.2l1.2 3.1 3.1 1.2-3.1 1.2-1.2 3.1-1.2-3.1-3.1-1.2 3.1-1.2 1.2-3.1Z"
+                  fill="rgba(255,255,255,.92)"/>
+            <path d="M18.2 11.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"
+                  fill="rgba(255,255,255,.92)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success" id="success">
+    <canvas id="confetti"></canvas>
+    <div class="check-wrap">
+      <div class="check">
+        <!-- Big check -->
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20 7L10.5 16.5 4 10" stroke="rgba(255,255,255,.95)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === КАРТИНКИ: змінювати/додавати URL ТУТ ===
+    const products = [
+      { id: "p1",  img: "https://i.ibb.co/KMxnFQR/3a9107c4b787e6992661dc7744e0935b.jpg" },
+      { id: "p2",  img: "https://i.ibb.co/DDg0r758/8bf2db868c39aceaaba2b5601f83a415.jpg" },
+      { id: "p3",  img: "https://i.ibb.co/6c8FQ24t/31ecf2f16b1495fa7fc976f8192bf03b.jpg" },
+      { id: "p4",  img: "https://i.ibb.co/qLHW1Vgr/53bb1196a5bee21ed36179740794bb1e.jpg" },
+      { id: "p5",  img: "https://i.ibb.co/RGGG9D72/59b7adc4953bc60e8c79c508e18eaa14.jpg" },
+      { id: "p6",  img: "https://i.ibb.co/1GX5gYbx/196fe841db1f054c2bb890eea35e3dfb.jpg" },
+      { id: "p7",  img: "https://i.ibb.co/pBW86xfP/782cc98dd4afbc83c756e9d1519e727e.jpg" },
+      { id: "p8",  img: "https://i.ibb.co/B56jtyR9/858fbbb4e486ec9760396558b459fa65.jpg" },
+      { id: "p9",  img: "https://i.ibb.co/ymw0n0nF/2685d2d91dfa675a28708b9ee886c7de.jpg" },
+      { id: "p10", img: "https://i.ibb.co/mV5CX4NF/45788ca88f617ccfe54b4aa76f8b11f3.jpg" },
+      { id: "p11", img: "https://i.ibb.co/sJJLg6zL/b45084f0cb8e5adbae6ff8a7853f78fc.jpg" },
+      { id: "p12", img: "https://i.ibb.co/391KNR8q/db3d2bf6b4a1e87037921b4f309136e8.jpg" }
+    ];
+
+    const LS_KEY = "perfume_cart_v1";
+
+    const grid = document.getElementById("grid");
+    const cartBtn = document.getElementById("cartBtn");
+    const cartBadge = document.getElementById("cartBadge");
+    const overlay = document.getElementById("overlay");
+    const closeBtn = document.getElementById("closeBtn");
+    const cartList = document.getElementById("cartList");
+    const ctaBtn = document.getElementById("ctaBtn");
+    const success = document.getElementById("success");
+    const confettiCanvas = document.getElementById("confetti");
+
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+    function loadCart(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if(!raw) return {};
+        const parsed = JSON.parse(raw);
+        if(!parsed || typeof parsed !== "object") return {};
+        return parsed;
+      }catch(_){
+        return {};
+      }
+    }
+
+    function saveCart(cart){
+      localStorage.setItem(LS_KEY, JSON.stringify(cart));
+    }
+
+    let cart = loadCart();
+
+    function cartCount(){
+      return Object.values(cart).reduce((sum, v) => sum + (v|0), 0);
+    }
+
+    function updateBadge(pulse=false){
+      const n = cartCount();
+      if(n <= 0){
+        cartBadge.style.display = "none";
+        cartBadge.textContent = "";
+        cartBadge.classList.remove("pulse");
+        return;
+      }
+      cartBadge.style.display = "flex";
+      cartBadge.textContent = String(n);
+      if(pulse){
+        cartBadge.classList.remove("pulse");
+        void cartBadge.offsetWidth;
+        cartBadge.classList.add("pulse");
+      }
+    }
+
+    function buildGrid(){
+      const frag = document.createDocumentFragment();
+      products.forEach(p => {
+        const btn = document.createElement("div");
+        btn.className = "card";
+        btn.dataset.id = p.id;
+
+        const img = document.createElement("img");
+        img.src = p.img;
+        img.alt = "";
+        img.draggable = false;
+
+        btn.appendChild(img);
+
+        btn.addEventListener("click", (e) => {
+          addToCart(p.id, btn);
+        });
+
+        frag.appendChild(btn);
+      });
+      grid.appendChild(frag);
+    }
+
+    function addToCart(id, cardEl){
+      cart[id] = (cart[id] || 0) + 1;
+      saveCart(cart);
+      updateBadge(true);
+      flyToCart(cardEl);
+    }
+
+    function flyToCart(cardEl){
+      const img = cardEl.querySelector("img");
+      if(!img) return;
+
+      const imgRect = img.getBoundingClientRect();
+      const toRect = cartBtn.getBoundingClientRect();
+
+      const fly = document.createElement("div");
+      fly.className = "fly";
+      const flyImg = document.createElement("img");
+      flyImg.src = img.src;
+      flyImg.alt = "";
+      fly.appendChild(flyImg);
+
+      const size = Math.min(imgRect.width, imgRect.height) * 0.86;
+      fly.style.width = size + "px";
+      fly.style.height = size + "px";
+      fly.style.left = (imgRect.left + (imgRect.width - size)/2) + "px";
+      fly.style.top  = (imgRect.top + (imgRect.height - size)/2) + "px";
+
+      document.body.appendChild(fly);
+
+      const dx = (toRect.left + toRect.width/2) - (imgRect.left + imgRect.width/2);
+      const dy = (toRect.top + toRect.height/2) - (imgRect.top + imgRect.height/2);
+
+      const start = performance.now();
+      const dur = 520;
+
+      function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+      (function anim(now){
+        const t = clamp((now - start) / dur, 0, 1);
+        const k = easeOutCubic(t);
+        const scale = 1 - 0.55*k;
+        const rot = 10 * k;
+
+        fly.style.transform =
+          `translate3d(${dx*k}px, ${dy*k}px, 0) scale(${scale}) rotate(${rot}deg)`;
+        fly.style.opacity = String(1 - 0.65*k);
+
+        if(t < 1){
+          requestAnimationFrame(anim);
+        }else{
+          fly.remove();
+        }
+      })(start);
+    }
+
+    function openCart(){
+      renderCart();
+      overlay.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCart(){
+      overlay.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    function renderCart(){
+      cartList.innerHTML = "";
+
+      const ids = Object.keys(cart);
+      if(ids.length === 0){
+        // No text allowed: show nothing (empty body)
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+
+      ids.forEach(id => {
+        const qty = cart[id] | 0;
+        if(qty <= 0) return;
+
+        const p = products.find(x => x.id === id);
+        if(!p) return;
+
+        const row = document.createElement("div");
+        row.className = "row";
+        row.dataset.id = id;
+
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+
+        const timg = document.createElement("img");
+        timg.src = p.img;
+        timg.alt = "";
+        timg.draggable = false;
+        thumb.appendChild(timg);
+
+        const controls = document.createElement("div");
+        controls.className = "controls";
+
+        const minus = document.createElement("div");
+        minus.className = "mini-btn";
+        minus.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 12h12" stroke="rgba(35,20,35,.70)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        `;
+
+        const pill = document.createElement("div");
+        pill.className = "qty-pill";
+        pill.textContent = String(qty);
+
+        const plus = document.createElement("div");
+        plus.className = "mini-btn";
+        plus.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 6v12M6 12h12" stroke="rgba(35,20,35,.70)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        `;
+
+        const del = document.createElement("div");
+        del.className = "mini-btn";
+        del.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 7h12M9 7V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M8 7l1 14h6l1-14"
+                  stroke="rgba(35,20,35,.70)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 11v6M13.5 11v6" stroke="rgba(35,20,35,.70)" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        `;
+
+        minus.addEventListener("click", () => {
+          cart[id] = (cart[id] || 0) - 1;
+          if(cart[id] <= 0) delete cart[id];
+          saveCart(cart);
+          updateBadge(false);
+          renderCart();
+        });
+
+        plus.addEventListener("click", () => {
+          cart[id] = (cart[id] || 0) + 1;
+          saveCart(cart);
+          updateBadge(true);
+          renderCart();
+        });
+
+        del.addEventListener("click", () => {
+          delete cart[id];
+          saveCart(cart);
+          updateBadge(true);
+          renderCart();
+        });
+
+        controls.appendChild(minus);
+        controls.appendChild(pill);
+        controls.appendChild(plus);
+        controls.appendChild(del);
+
+        row.appendChild(thumb);
+        row.appendChild(controls);
+
+        frag.appendChild(row);
+      });
+
+      cartList.appendChild(frag);
+    }
+
+    function showSuccess(){
+      // Full-screen check + confetti 1.5–2s + flash
+      success.classList.add("show");
+      document.body.classList.add("flash");
+      startConfetti(1800);
+
+      // Auto-hide
+      setTimeout(() => {
+        success.classList.remove("show");
+        document.body.classList.remove("flash");
+      }, 2000);
+    }
+
+    function startConfetti(ms){
+      const ctx = confettiCanvas.getContext("2d");
+      const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+
+      function resize(){
+        const w = confettiCanvas.clientWidth;
+        const h = confettiCanvas.clientHeight;
+        confettiCanvas.width = Math.floor(w * dpr);
+        confettiCanvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+
+      const W = () => confettiCanvas.clientWidth;
+      const H = () => confettiCanvas.clientHeight;
+
+      const colors = [
+        [255,95,185],  [255,209,236], [122,214,255],
+        [255,255,255], [170,255,220], [255,180,225]
+      ];
+
+      const N = 220; // "дуже багато"
+      const parts = [];
+      for(let i=0;i<N;i++){
+        const c = colors[(Math.random()*colors.length)|0];
+        parts.push({
+          x: Math.random()*W(),
+          y: -20 - Math.random()*H()*0.4,
+          vx: (Math.random()-.5)*3.0,
+          vy: 2.0 + Math.random()*5.2,
+          r: 3 + Math.random()*5,
+          w: 5 + Math.random()*8,
+          h: 6 + Math.random()*10,
+          a: 0.75 + Math.random()*0.25,
+          rot: Math.random()*Math.PI,
+          vr: (Math.random()-.5)*0.22,
+          c
+        });
+      }
+
+      const start = performance.now();
+
+      function step(now){
+        const t = now - start;
+
+        ctx.clearRect(0,0,W(),H());
+
+        // soft glow wash
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        const g = ctx.createRadialGradient(W()*0.5, H()*0.25, 0, W()*0.5, H()*0.25, Math.max(W(),H())*0.7);
+        g.addColorStop(0, "rgba(255,255,255,1)");
+        g.addColorStop(0.45, "rgba(255,210,240,1)");
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,W(),H());
+        ctx.restore();
+
+        for(const p of parts){
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.vy += 0.03; // gravity
+
+          // wrap
+          if(p.y > H()+40){
+            p.y = -20 - Math.random()*80;
+            p.x = Math.random()*W();
+            p.vy = 2.0 + Math.random()*5.2;
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+
+          ctx.globalAlpha = p.a;
+          ctx.fillStyle = `rgba(${p.c[0]},${p.c[1]},${p.c[2]},1)`;
+          ctx.shadowColor = "rgba(255,255,255,.6)";
+          ctx.shadowBlur = 10;
+
+          // rectangle confetti
+          ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+
+          ctx.restore();
+        }
+
+        if(t < ms){
+          requestAnimationFrame(step);
+        }else{
+          ctx.clearRect(0,0,W(),H());
+        }
+      }
+
+      const onResize = () => resize();
+      window.addEventListener("resize", onResize, { passive:true });
+      requestAnimationFrame(step);
+
+      setTimeout(() => {
+        window.removeEventListener("resize", onResize);
+      }, ms + 50);
+    }
+
+    // Events
+    cartBtn.addEventListener("click", openCart);
+    closeBtn.addEventListener("click", closeCart);
+    overlay.addEventListener("click", (e) => {
+      if(e.target === overlay) closeCart();
+    });
+
+    ctaBtn.addEventListener("click", () => {
+      // logic: Get insights (NO TEXT SHOWN)
+      closeCart();
+      showSuccess();
+    });
+
+    // Init
+    buildGrid();
+    updateBadge(false);
+
+    // Ensure content never feels overlapped by fixed elements
+    (function ensurePadding(){
+      const app = document.getElementById("app");
+      const extra = 12;
+      app.style.paddingTop = `calc(var(--topbar) + var(--safeT))`;
+      app.style.paddingBottom = `calc(${28 + extra}px + var(--safeB))`;
+    })();
+  </script>
+</body>
+</html>
